@@ -13,6 +13,8 @@ $metadataProducts = @(
 $appDataRoot = Join-Path $env:LOCALAPPDATA 'League-zh_CN-Launcher'
 $logPath = Join-Path $appDataRoot 'launcher.log'
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+$watcherMutex = $null
+$watcherMutexAcquired = $false
 $processNames = @(
     'RiotClientServices',
     'RiotClientUx',
@@ -211,6 +213,18 @@ try {
         exit 0
     }
 
+    $watcherMutex = New-Object System.Threading.Mutex($false, 'Local\LeagueZhCNLauncherWatcher')
+    try {
+        $watcherMutexAcquired = $watcherMutex.WaitOne(0)
+    }
+    catch [System.Threading.AbandonedMutexException] {
+        $watcherMutexAcquired = $true
+    }
+    if (-not $watcherMutexAcquired) {
+        Write-LauncherLog 'Another locale watcher is already running; this launcher instance is exiting.'
+        exit 0
+    }
+
     $alreadyRunning = Test-RiotOrLeagueRunning
     $baselineMetadataWriteUtc = @{}
     $initialLocales = @{}
@@ -302,4 +316,12 @@ catch {
         'Error'
     ) | Out-Null
     exit 1
+}
+finally {
+    if ($watcherMutexAcquired) {
+        $watcherMutex.ReleaseMutex()
+    }
+    if ($null -ne $watcherMutex) {
+        $watcherMutex.Dispose()
+    }
 }
