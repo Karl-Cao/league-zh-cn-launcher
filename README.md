@@ -17,14 +17,16 @@ Teamfight Tactics metadata locales set to Simplified Chinese (`zh_CN`).
   while Riot or the League client is open. It restores each active `locale`
   whenever Riot changes it to `en_US`.
 - When a fresh Riot session resets the locale to `en_US`, restores `zh_CN`,
-  restarts Riot Client once, and continues watching across matches. This makes
-  the reopened client select the Chinese update path instead of continuing the
-  full English language-package download.
+  restarts Riot Client once, and continues watching across matches. This can
+  help Riot re-evaluate the update using the Chinese locale; it does not
+  suppress Riot's update prompts or guarantee that no download is needed.
 - Allows the user to manually click **Update** or **Play** after Riot reopens.
 - Does not modify Riot Client settings, either product's `default_locale` or
   `available_locales`, or `LeagueClientSettings.yaml`.
 - Creates a desktop shortcut using the installed League client icon.
 - Starts the watcher without a console window from the desktop shortcut.
+- Keeps one watcher per Windows session and retries temporarily inaccessible
+  metadata on a later poll.
 - Leaves Riot configuration files writable so normal patching and repair are
   not intentionally blocked.
 
@@ -36,7 +38,7 @@ Teamfight Tactics metadata locales set to Simplified Chinese (`zh_CN`).
 
 ## Installation
 
-1. Download `League-zh_CN-Portable-v1.2.6.zip` from the latest
+1. Download `League-zh_CN-Portable-v1.2.7.zip` from the latest
    [GitHub Release](../../releases/latest).
 2. Extract the ZIP. Do not run the installer from inside the ZIP preview.
 3. Double-click **`Install League zh_CN.cmd`**.

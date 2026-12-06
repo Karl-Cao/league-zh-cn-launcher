@@ -73,7 +73,7 @@ function Find-RiotClient {
                 $candidates.Add((Join-Path (Split-Path -Parent $leagueRoot) 'Riot Client\RiotClientServices.exe'))
             }
         }
-        catch [System.IO.IOException] {
+        catch [System.IO.IOException], [System.UnauthorizedAccessException] {
             # Riot may replace metadata during discovery; the installation registry remains usable.
         }
     }
@@ -116,8 +116,8 @@ function Set-ActiveLocale {
         Write-LauncherLog "Restored $Product active metadata locale to $targetLocale."
         return $true
     }
-    catch [System.IO.IOException] {
-        # Riot briefly removes or locks the file while replacing it.
+    catch [System.IO.IOException], [System.UnauthorizedAccessException] {
+        # Riot may replace the file while we are accessing it; retry next poll.
         return $false
     }
 }
@@ -139,7 +139,7 @@ function Get-ActiveLocale {
         $metadata = [System.IO.File]::ReadAllText($Path)
         return Get-YamlValue -Text $metadata -Key 'locale'
     }
-    catch [System.IO.IOException] {
+    catch [System.IO.IOException], [System.UnauthorizedAccessException] {
         # Riot briefly removes or locks the file while replacing it.
         return $null
     }
@@ -155,7 +155,7 @@ function Get-MetadataLastWriteUtc {
     try {
         return (Get-Item -LiteralPath $Path).LastWriteTimeUtc
     }
-    catch [System.IO.IOException] {
+    catch [System.IO.IOException], [System.UnauthorizedAccessException] {
         return [datetime]::MinValue
     }
     catch [System.Management.Automation.ItemNotFoundException] {
